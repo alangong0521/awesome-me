@@ -91,9 +91,13 @@ launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.calla.remote-terminal.
 RT_TOKEN=<token> node client/rt-client.js <host> [-p 端口] [-a shell|kimi|claude|tmux] [-s tmux会话名]
 # 例:接入远端的 tmux 工作会话(与手机/本机同屏)
 RT_TOKEN=<token> node client/rt-client.js 100.x.x.x -a tmux -s work
+# 任意 app 都可带 -s:包进同名 tmux 会话,断线/服务端重启后远端进程不死,重连接回
+RT_TOKEN=<token> node client/rt-client.js 100.x.x.x -a shell -s work
 ```
 
 token 建议走环境变量 `RT_TOKEN`,免进 shell 历史。窗口缩放自动同步;`Ctrl+\` 本地强退。
+掉线(网络抖动/服务端重启)会指数退避自动重连(1s→2s→…→30s 封顶);
+带 `-s` 时重连接回原 tmux 会话,不带 `-s` 的裸 shell 重连后是全新进程。首次连接就失败(配置错/对端不在线)直接退出不重试。
 
 ## 自行构建 APK
 
